@@ -6,7 +6,15 @@ select count(*) as todayInstalle from TEAM WHERE DATE(TEAM.team_joined_time) = C
 ~~~
 
 
-####*오늘 게임 플레이수 (start_time기준)*
+####*오늘 게임 플레이수 (game_start_time기준)*
 ~~~
 select count(*) as todayPlay from GAME_INFO WHERE DATE(GAME_INFO.start_time) = CURDATE()
 ~~~
+
+####*비활성 유저 수 (game_end_time기준 7 일이상으로 접속 x)*
+~~~
+select count(*) from USER as u inner join GAME_RESULT as gr on u.user_id = gr.user_id inner join GAME_INFO as ga WHERE ga.end_time<DATE_SUB(CURDATE(), INTERVAL 7 DAY) 
+~~~
+
+
+
