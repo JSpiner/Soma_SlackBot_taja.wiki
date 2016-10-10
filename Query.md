@@ -2,7 +2,7 @@
 
 ####*오늘 앱 설치수*
 ~~~
-select count(*) as todayInstalled from TEAM WHERE DATE(TEAM.team_joined_time) = CURDATE() 
+select count(*) as todayInstalle from TEAM WHERE DATE(TEAM.team_joined_time) = CURDATE() 
 ~~~
 
 
