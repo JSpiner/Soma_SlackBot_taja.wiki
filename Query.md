@@ -18,6 +18,6 @@ select count(*) as inactiveUsers from USER as u inner join GAME_RESULT as gr on 
 
 ####*비활팀 수 (game_end_time기준 7 일이상 게임정보가 x)*
 ~~~
-select gi.team_id, count(*) from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id  where gi.end_time < DATE_SUB(CURDATE(), INTERVAL 7 DAY)  group by gi.team_id
+select  count(*) as inactiveTeams from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id  where gi.end_time < DATE_SUB(CURDATE(), INTERVAL 7 DAY)  group by gi.team_id
 ~~~
 
