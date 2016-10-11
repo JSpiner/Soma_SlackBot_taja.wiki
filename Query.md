@@ -47,6 +47,26 @@ from GAME_INFO as gi where gi.end_time < DATE_SUB(CURDATE(), INTERVAL 7 DAY)   g
 ) as sub
 ~~~
 
+
+####*유저수 / 오늘만 / 시간대별 플레이한사람*
+
+~~~
+select hour(gi.end_time) as hour ,count(*) as cnt from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id  where gi.end_time > curdate() group by hour(
+~~~
+
+####*유저수 / 오늘~ 최근 1달전까지 / 일별 플레이사람 *
+
+~~~
+select day(gi.end_time) as day ,count(*) as cnt from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id  where gi.end_time > date_sub(now(),INTERVAL 1 month)  group by day(gi.end_time) 
+~~~
+
+####*유저수 / 오늘~  1년전까지 / 달별 플레이사람 *
+
+~~~
+select month(gi.end_time) as month ,count(*) as cnt from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id  where gi.end_time > date_sub(now(),INTERVAL 1 year)  group by month(gi.end_time) 
+~~~
+
+
 ####* 팀 목록과 함께 팀당 평균점수, 최고점수, 최근이용시간, 총 유저수 등 불러오기*
 ~~~
 SELECT *, 
