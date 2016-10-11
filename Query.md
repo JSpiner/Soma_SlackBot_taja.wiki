@@ -8,7 +8,17 @@ select count(*) as todayInstall from TEAM WHERE DATE(TEAM.team_joined_time) = CU
 
 ####*오늘 게임 플레이수 (game_start_time기준)*
 ~~~
-select count(*) as todayPlay from GAME_INFO WHERE DATE(GAME_INFO.start_time) = CURDATE()
+-- 1. 유저의  게임id에서 최신 datetime 을 보여준다.
+select gr.user_id,gi.end_time from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id 
+-- 2. 유저의 가장 최신 dateTime을 구했다.
+select gr.user_id as userId,Max(gi.end_time) as recentTime from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id group by gr.user_id
+
+-- 3. 유저의 최신 dateTime과 현재시간을 비교해 7일이 지났나 확인한다.
+-- 4. Max(gi.end_time)<DATE_SUB(CURDATE(), INTERVAL 7 DAY)값이 
+-- 	  true이면 7일이 지난경우 => inActive.
+--    false이면 7일 안쪽인경우 => Active.
+--  즉, Max(gi.end_time)<DATE_SUB(CURDATE(), INTERVAL 7 DAY) 값이  트루일경우를 모두 더해주면된다.
+select gr.user_id as userId,Max(gi.end_time) as recentTime, Max(gi.end_time)<DATE_SUB(CURDATE() , INTERVAL 7 DAY) as isActive from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id group by gr.user_id
 ~~~
 
 ####*비활성 유저 수 (game_end_time기준 7 일이상으로 접속 x)*
