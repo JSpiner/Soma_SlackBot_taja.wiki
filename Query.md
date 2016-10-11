@@ -46,3 +46,8 @@ select gi.team_id as team_id,(
 from GAME_INFO as gi where gi.end_time < DATE_SUB(CURDATE(), INTERVAL 7 DAY)   group by gi.team_id
 ) as sub
 ~~~
+
+####* 팀 목록과 함께 팀당 평균점수, 최고점수, 최근이용시간, 총 유저수 등 불러오기*
+~~~
+SELECT *, ( SELECT count(user_id) FROM USER where USER.team_id = TEAM.team_id ) as user_num, ( SELECT count(team_id) FROM GAME_INFO where GAME_INFO.team_id = TEAM.team_id ) as game_num, ( SELECT AVG(score) FROM GAME_RESULT INNER JOIN USER ON USER.user_id = GAME_RESULT.user_id where USER.team_id = TEAM.team_id ) as avg_score, ( SELECT MAX(score) FROM GAME_RESULT INNER JOIN USER ON USER.user_id = GAME_RESULT.user_id where USER.team_id = TEAM.team_id ) as max_score, ( SELECT MAX(start_time) FROM GAME_INFO where GAME_INFO.team_id = TEAM.team_id ) as recent_play_time from TEAM ;
+~~~
