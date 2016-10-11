@@ -5,11 +5,15 @@
 select count(*) as todayInstall from TEAM WHERE DATE(TEAM.team_joined_time) = CURDATE() 
 ~~~
 
+***
+
 
 ####*01.오늘 게임 플레이수 (game_start_time기준)*
 ~~~
 select count(*) as todayPlay from GAME_INFO WHERE DATE(GAME_INFO.start_time) = CURDATE()
 ~~~
+
+***
 
 ####*02.비활성 유저 수 (game_end_time기준 7 일이상으로 접속 x)*
 
@@ -31,6 +35,9 @@ select gr.user_id as userId,Max(gi.end_time) as recentTime from GAME_INFO as gi 
 select gr.user_id as userId,Max(gi.end_time) as recentTime, Max(gi.end_time)<DATE_SUB(CURDATE() , INTERVAL 7 DAY) as isInActive from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id group by gr.user_id
 ~~~
 
+***
+
+
 ####*03.비활성 팀 수 (game_end_time기준 7 일이상 게임정보가 x)* 
 -- 아래쿼리에서 isInActive 벨류를 모두 더해주면 비활성화 팀 수 가 된다.
 ~~~
@@ -47,6 +54,8 @@ from GAME_INFO as gi where gi.end_time < DATE_SUB(CURDATE(), INTERVAL 7 DAY)   g
 ) as sub
 ~~~
 
+***
+
 
 ####*04.유저수 / 오늘만 / 시간대별 플레이한사람*
 
@@ -54,11 +63,15 @@ from GAME_INFO as gi where gi.end_time < DATE_SUB(CURDATE(), INTERVAL 7 DAY)   g
 select hour(gi.end_time) as hour ,count(*) as cnt from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id  where gi.end_time > curdate() group by hour(
 ~~~
 
+***
+
 ####*05.유저수 / 오늘~ 최근 1달전까지 / 일별 플레이사람*
 
 ~~~
 select day(gi.end_time) as day ,count(*) as cnt from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id  where gi.end_time > date_sub(now(),INTERVAL 1 month)  group by day(gi.end_time) 
 ~~~
+
+***
 
 ####*06.유저수 / 오늘~  1년전까지 / 달별 플레이사람*
 
@@ -66,8 +79,9 @@ select day(gi.end_time) as day ,count(*) as cnt from GAME_INFO as gi inner join 
 select month(gi.end_time) as month ,count(*) as cnt from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id  where gi.end_time > date_sub(now(),INTERVAL 1 year)  group by month(gi.end_time) 
 ~~~
 
+***
 
-####*08.팀 목록과 함께 팀당 평균점수, 최고점수, 최근이용시간, 총 유저수 등 불러오기*
+####*07.팀 목록과 함께 팀당 평균점수, 최고점수, 최근이용시간, 총 유저수 등 불러오기*
 ~~~
 SELECT *, 
 ( 
