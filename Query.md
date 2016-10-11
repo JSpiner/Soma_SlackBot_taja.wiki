@@ -28,7 +28,7 @@ select gr.user_id as userId,Max(gi.end_time) as recentTime from GAME_INFO as gi 
 --    false이면 7일 안쪽인경우 => Active.
 --  즉, Max(gi.end_time)<DATE_SUB(CURDATE(), INTERVAL 7 DAY) 값이  트루일경우를 모두 더해주면된다.
 ~~~
-select gr.user_id as userId,Max(gi.end_time) as recentTime, Max(gi.end_time)<DATE_SUB(CURDATE() , INTERVAL 7 DAY) as isActive from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id group by gr.user_id
+select gr.user_id as userId,Max(gi.end_time) as recentTime, Max(gi.end_time)<DATE_SUB(CURDATE() , INTERVAL 7 DAY) as isInActive from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id group by gr.user_id
 ~~~
 
 ####*비활성 팀 수 (game_end_time기준 7 일이상 게임정보가 x)* 
