@@ -123,19 +123,28 @@ SELECT *,
 from TEAM ;
 ~~~
 
+***
+
+
 ####*08.팀수  /최근 오늘만 / 시간대별 플레이한 팀수*
 
 ~~~
 select hour(gi.end_time)as hour ,count(*) as cnt from GAME_INFO as gi where gi.end_time > curdate() group by hour(gi.end_time)
 ~~~
 
-###*09.팀수 /최근 한달간 / 일별 플레이한 팀수*
+***
+
+
+####*09.팀수 /최근 한달간 / 일별 플레이한 팀수*
 
 ~~~
 select day(gi.end_time)as day,count(*) as cnt from GAME_INFO as gi where gi.end_time > date_sub(now(),INTERVAL 1 month)  group by day(gi.end_time)
 ~~~
 
-###*10.팀수  /최근 1년간 / 달별 플레이한 팀수*
+***
+
+
+####*10.팀수  /최근 1년간 / 달별 플레이한 팀수*
 ~~~
 select month(gi.end_time)as month,count(*) as cnt from GAME_INFO as gi where gi.end_time > date_sub(now(),INTERVAL 1 year)  group by month(gi.end_time)
 ~~~
