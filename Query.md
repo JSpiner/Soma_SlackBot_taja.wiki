@@ -10,7 +10,7 @@ select count(*) as todayInstall from TEAM WHERE DATE(TEAM.team_joined_time) = CU
 
 ####*01.오늘 게임 플레이수 (game_start_time기준)*
 ~~~
-select count(*) as todayPlay from GAME_INFO WHERE DATE(GAME_INFO.start_time) = CURDATE()
+select count(*) as todayPlay  from GAME_INFO as gi inner join GAME_RESULT as gr on gi.game_id = gr.game_id  WHERE DATE(gi.start_time) = CURDATE() 
 ~~~
 
 ***
