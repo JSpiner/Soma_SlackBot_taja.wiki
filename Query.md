@@ -148,3 +148,13 @@ select day(gi.end_time)as day,count(*) as cnt from GAME_INFO as gi where gi.end_
 ~~~
 select month(gi.end_time)as month,count(*) as cnt from GAME_INFO as gi where gi.end_time > date_sub(now(),INTERVAL 1 year)  group by month(gi.end_time)
 ~~~
+
+####*11. [batch] datilyWorker  /최신플레이 타임이 최근 1주간 인사람 => active유저
+~~~
+select * from (select MAX(gi.end_time) as recentTime,u.user_id from USER as u inner join GAME_RESULT as gr on u.user_id = gr.user_id inner join GAME_INFO as gi on gi.game_id = gr.game_id group by u.user_id) as rt where rt.recentTime > DATE_SUB(CURDATE() , INTERVAL 7 DAY)
+~~~
+
+####*12. [batch] datilyWorker  /최신플레이 타임이 최근 1주가 넘은사람 => inActive유저
+~~~
+select * from (select MAX(gi.end_time) as recentTime,u.user_id from USER as u inner join GAME_RESULT as gr on u.user_id = gr.user_id inner join GAME_INFO as gi on gi.game_id = gr.game_id group by u.user_id) as rt where rt.recentTime < DATE_SUB(CURDATE() , INTERVAL 7 DAY)
+~~~
