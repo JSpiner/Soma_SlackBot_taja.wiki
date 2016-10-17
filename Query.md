@@ -158,3 +158,53 @@ select * from (select MAX(gi.end_time) as recentTime,u.user_id from USER as u in
 ~~~
 select * from (select MAX(gi.end_time) as recentTime,u.user_id from USER as u inner join GAME_RESULT as gr on u.user_id = gr.user_id inner join GAME_INFO as gi on gi.game_id = gr.game_id group by u.user_id) as rt where rt.recentTime < DATE_SUB(CURDATE() , INTERVAL 7 DAY)
 ~~~
+
+####*13. [RANK] USER Score평균으로 랭킹된 정보를 출력한다.
+
+-- user랭크 먹이기
+-- 100명중에  내가 랭크가 3위이면 3% 이다. 를 생각한다.
+-- 유저 랭크 먹이는 방법.모든 유저의 점수의 평균으로  랭크를먹인다.
+-- #celery 에서 게임이 끝나 게임result 가 인설트 되면
+-- 아래로직을통해 등수를 산출하고 => 산출된 등수를 비교해서 업데이트 해준다.
+
+~~~
+
+select * ,
+(
+	SELECT count(*)
+	FROM ( 
+		select user_id,avg(score) as scoreAvgUser from GAME_RESULT group by user_id  order by scoreAvgUser desc
+	)
+	userScoreTB
+) as userAllCnt
+from (
+	SELECT @counter:=@counter+1 as level ,userScoreTB.user_id,userScoreTB.scoreAvgUser as average
+	FROM ( 
+		select user_id,avg(score) as scoreAvgUser from GAME_RESULT group by user_id  order by scoreAvgUser desc
+	)
+	userScoreTB
+	INNER JOIN (SELECT @counter:=0) b 
+) as rankTB where user_id ="%s"
+
+~~~
+//level,user_id,average,userAllCnt 를 리턴한다.
+
+**매번게임이 끝난후 level/userAllcnt로 %를 계산하여 level를 정하고 정해진 rankf를 해당 user_level을 업데이트 하여야한다. **
+
+####*14. [RANK] 채널에 최근 10개의 게임데이터를 가져와 한번이라도 플레이한 유저의 랭크를 출력한다.
+
+-- 해당 채널의 10개의 최근게임 의  game_result를 취합해 랭크를 먹인다.
+
+-- 10개의 최근게임에 해당하는 game_id의  game_result의 집합. 
+-- 여기서 각 유저별로 group by 로 취합해서  userLevel을 가져오고  해당 user의 level의 평균으로 channel의 랭크를 준다.
+
+~~~
+select u.user_id,u.user_level from (	
+	select  * from GAME_INFO as gi where channel_id = '%s'  order by gi.start_time desc LIMIT 10
+) as recentGameTB 
+inner join GAME_RESULT as gr on recentGameTB.game_id = gr.game_id
+inner join USER as u on u.user_id = gr.user_id group by u.user_id
+
+~~
+//user_id,user_level을 리턴한다.
+**매번게임이 끝난후 위 결과의 user_level의 평균을 구해 채널 level을 업데이트한다. **
