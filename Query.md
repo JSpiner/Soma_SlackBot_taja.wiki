@@ -187,7 +187,7 @@ select * ,
 	userScoreTB
 ) as userAllCnt
 from (
-	SELECT @counter:=@counter+1 as level ,userScoreTB.user_id,userScoreTB.scoreAvgUser as average
+	SELECT @counter:=@counter+1 as rank ,userScoreTB.user_id,userScoreTB.scoreAvgUser as average
 	FROM ( 
 		select user_id,avg(score) as scoreAvgUser from GAME_RESULT group by user_id  order by scoreAvgUser desc
 	)
