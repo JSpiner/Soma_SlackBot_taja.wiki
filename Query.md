@@ -1,12 +1,13 @@
 #DASHBOARD_QUERY
+<br></br>
 
 ####*00.오늘 앱 설치수*
 ~~~
 select count(*) as todayInstall from TEAM WHERE DATE(TEAM.team_joined_time) = CURDATE() 
 ~~~
-
 ***
 
+<br></br>
 
 ####*01.오늘 게임 플레이수 (game_start_time기준)*
 ~~~
@@ -14,6 +15,8 @@ select count(*) as todayPlay  from GAME_INFO as gi inner join GAME_RESULT as gr 
 ~~~
 
 ***
+
+<br></br>
 
 ####*02.비활성 유저 수 (game_end_time기준 7 일이상으로 접속 x)*
 
@@ -37,6 +40,7 @@ select gr.user_id as userId,Max(gi.end_time) as recentTime, Max(gi.end_time)<DAT
 
 ***
 
+<br></br>
 
 ####*03.비활성 팀 수 (game_end_time기준 7 일이상 게임정보가 x)* 
 -- 아래쿼리에서 isInActive 벨류를 모두 더해주면 비활성화 팀 수 가 된다.
@@ -56,6 +60,7 @@ from GAME_INFO as gi where gi.end_time < DATE_SUB(CURDATE(), INTERVAL 7 DAY)   g
 
 ***
 
+<br></br>
 
 ####*04.유저수 / 오늘만 / 시간대별 플레이한사람*
 
@@ -64,6 +69,7 @@ select hour(gi.end_time) as hour ,count(*) as cnt from GAME_INFO as gi inner joi
 ~~~
 
 ***
+<br></br>
 
 ####*05.유저수 / 오늘~ 최근 1달전까지 / 일별 플레이사람*
 
@@ -72,6 +78,7 @@ select day(gi.end_time) as day ,count(*) as cnt from GAME_INFO as gi inner join 
 ~~~
 
 ***
+<br></br>
 
 ####*06.유저수 / 오늘~  1년전까지 / 달별 플레이사람*
 
@@ -80,6 +87,7 @@ select month(gi.end_time) as month ,count(*) as cnt from GAME_INFO as gi inner j
 ~~~
 
 ***
+<br></br>
 
 ####*07.팀 목록과 함께 팀당 평균점수, 최고점수, 최근이용시간, 총 유저수 등 불러오기*
 ~~~
@@ -125,6 +133,7 @@ from TEAM ;
 
 ***
 
+<br></br>
 
 ####*08.팀수  /최근 오늘만 / 시간대별 플레이한 팀수*
 
@@ -134,6 +143,7 @@ select hour(gi.end_time)as hour ,count(*) as cnt from GAME_INFO as gi where gi.e
 
 ***
 
+<br></br>
 
 ####*09.팀수 /최근 한달간 / 일별 플레이한 팀수*
 
@@ -143,6 +153,7 @@ select day(gi.end_time)as day,count(*) as cnt from GAME_INFO as gi where gi.end_
 
 ***
 
+<br></br>
 
 ####*10.팀수  /최근 1년간 / 달별 플레이한 팀수*
 ~~~
@@ -151,6 +162,7 @@ select month(gi.end_time)as month,count(*) as cnt from GAME_INFO as gi where gi.
 
 ***
 
+<br></br>
 
 ####*11. [batch] datilyWorker  /최신플레이 타임이 최근 1주간 인사람 => active유저
 ~~~
@@ -159,6 +171,7 @@ select * from (select MAX(gi.end_time) as recentTime,u.user_id from USER as u in
 
 ***
 
+<br></br>
 
 ####*12. [batch] datilyWorker  /최신플레이 타임이 최근 1주가 넘은사람 => inActive유저
 ~~~
@@ -167,6 +180,7 @@ select * from (select MAX(gi.end_time) as recentTime,u.user_id from USER as u in
 
 ***
 
+<br></br>
 
 ####13. [RANK] USER Score평균으로 랭킹된 정보를 출력한다.
 
@@ -201,6 +215,7 @@ from (
 **매번게임이 끝난후 level/userAllcnt로 %를 계산하여 level를 정하고 정해진 rankf를 해당 user_level을 업데이트 하여야한다.**
 
 ***
+<br></br>
 
 ####14.[RANK] 채널에 최근 10개의 게임데이터를 가져와 한번이라도 플레이한 유저의 랭크를 출력한다.
 
