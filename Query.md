@@ -45,17 +45,15 @@ select gr.user_id as userId,Max(gi.end_time) as recentTime, Max(gi.end_time)<DAT
 ####*03.비활성 팀 수 (game_end_time기준 7 일이상 게임정보가 x)* 
 -- 아래쿼리에서 isInActive 벨류를 모두 더해주면 비활성화 팀 수 가 된다.
 ~~~
-select team_id,gameTotal,inActiveGameTotal,gameTotal=inActiveGameTotal as isInActive
-
+select team_id,gameTotal,inActiveGameTotal,gameTotal!=inActiveGameTotal as isActive
 from(
 select gi.team_id as team_id,(
--- 	여기서 전체 사이즈보여줘야됨. 원본은 값을보여주고
-	select count(*) from GAME_INFO where team_id in( 
-		select team_id from GAME_INFO where team_id =gi.team_id
-	 )	 
+    select count(*) from GAME_INFO where team_id in( 
+        select team_id from GAME_INFO where team_id =gi.team_id
+     )   
 ) AS gameTotal,count(*) as inActiveGameTotal
 from GAME_INFO as gi where gi.end_time < DATE_SUB(CURDATE(), INTERVAL 7 DAY)   group by gi.team_id
-) as sub
+) as sub  
 ~~~
 
 ***
