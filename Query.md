@@ -237,6 +237,8 @@ inner join USER as u on u.user_id = gr.user_id group by u.user_id
 <br></br>
 
 ####15.[batch] user_daily_active insert 함수.
+-- 사전조건
+-- 팀이 최초 생성되면 USER_DAILY_ACTIVE에 디폴트로 추가해줘야도니다.
 -- 최근 1주일 플레이한 유저중 user_daily_active 값이 바뀐유저가 있다면 user_daily_active 테이블에 값을 추가해준다.
 
 ~~~
@@ -282,3 +284,34 @@ select MAX(ud.date) as currentDate,ud.user_id  from USER_DAILY_ACTIVE as ud grou
 
 ~~~
 ** 위와같이 바뀐유저들을 테이블에 추가하는 이유는 후에 어느시점에 해당유저의 활성화가 바뀌었나 확인하는 로그성 기록과, admin페이지에서 월/달 별로 그래프를 쉽게 보기위해서이다**
+
+
+***
+<br></br>
+
+####16.[batch]team_daily_active insert 함수.
+-- 사전조건
+-- 팀이 최초 생성되면 TEAM_DAILY_ACTIVE에 디폴트로 추가해줘야도니다.
+
+-- 01 기존 에 같은 값들이 저장되어잇어야된다.
+-- 02 과거값과 기존값이 바꿀경우만 추가해준다.
+-- 03 과거의 값과 달라졌다 면 0-> 1 or 1->0(활성이면 비활성, 비활성이면 활성)
+-- 04 이테이블이 존재할경우 해당 테이블 을 Team_Daily_active에 추가해주면된다.
+
+~~~
+	select sub.team_id,sub.gameTotal!=sub.inActiveGameTotal as curActive,td.date,td.active as preActive
+		from( 
+		select gi.team_id as team_id,( 
+    	select count(*) from GAME_INFO where team_id in( 
+        select team_id from GAME_INFO where team_id =gi.team_id 
+     	)   
+		) AS gameTotal,count(*) as inActiveGameTotal 
+		from GAME_INFO as gi where gi.end_time < DATE_SUB(CURDATE(), INTERVAL 7 DAY)   group by gi.team_id 
+		) as sub inner join (
+		
+		select ta.date,ta.team_id,ta.active from(
+		select MAX(ta.date) as currentDate,ta.team_id  from TEAM_DAILY_ACTIVE as ta group by ta.team_id
+		) as tt inner join TEAM_DAILY_ACTIVE as ta on tt.currentDate =ta.date
+
+		) as td  on td.team_id = sub.team_id where sub.gameTotal!=sub.inActiveGameTotal != td.active
+~~~
