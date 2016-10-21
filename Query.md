@@ -232,3 +232,53 @@ inner join USER as u on u.user_id = gr.user_id group by u.user_id
 
 //user_id,user_level을 리턴한다.
 **매번게임이 끝난후 위 결과의 user_level의 평균을 구해 채널 level을 업데이트한다.**
+
+***
+<br></br>
+
+####15.[batch] user_daily_active insert 함수.
+-- 최근 1주일 플레이한 유저중 user_daily_active 값이 바뀐유저가 있다면 user_daily_active 테이블에 값을 추가해준다.
+
+~~~
+
+select  *from(
+
+-- 최근 1주일 내로 플레이한 유저들
+select * , 1 as isActive from (select MAX(gi.end_time) as recentTime,u.user_id from USER as u inner join GAME_RESULT as gr on u.user_id = gr.user_id inner join GAME_INFO as gi on gi.game_id = gr.game_id group by u.user_id) as rt where rt.recentTime > DATE_SUB(CURDATE() , INTERVAL 7 DAY)
+
+)as inActiveUsers inner join (
+
+-- User Daily Active에 가장 최근 데이터를 유저별로가져온다.
+select ud.date,ud.user_id,ud.active from(
+select MAX(ud.date) as currentDate,ud.user_id  from USER_DAILY_ACTIVE as ud group by ud.user_id
+) as tt inner join USER_DAILY_ACTIVE as ud on tt.currentDate =ud.date
+
+-- 최근 1주일 내로 플레이한 유저중 > user daily active에 가장 최근인 데이터들과 active여부를  비교하였을떄.
+-- 두 active의 값이 같다면 ==> 수정해줄필요없음 . 이미 활성유저이고 오늘체크도 활성유저임으로.
+-- 두active의 값이 다르다면 => 수정해야함. 1주일내 플레이어는 무조건 1이고,daily active 최근데이터가 0 이면 =>1로 아니면 그대로
+) as ud  on inActiveUsers.user_id = ud.user_id where inActiveUsers.isActive != ud.active
+
+
+~~~
+-- 최근 1주일넘어 플레이한 유저중 user_daily_active 값이 바뀐유저가 있다면 user_daily_active 테이블에 값을 추가해준다.
+
+~~~
+select  inActiveUsers.user_id,inActiveUsers.isActive as curActive,ud.active as preActive from(
+
+-- 최근 1주일 넘은사람.
+select  * , 0 as isActive from (select MAX(gi.end_time) as recentTime,u.user_id from USER as u inner join GAME_RESULT as gr on u.user_id = gr.user_id inner join GAME_INFO as gi on gi.game_id = gr.game_id group by u.user_id) as rt where rt.recentTime < DATE_SUB(CURDATE() , INTERVAL 7 DAY)
+
+)as inActiveUsers inner join (
+
+-- User Daily Active에 가장 최근 데이터를 유저별로가져온다.
+select ud.date,ud.user_id,ud.active from(
+select MAX(ud.date) as currentDate,ud.user_id  from USER_DAILY_ACTIVE as ud group by ud.user_id
+) as tt inner join USER_DAILY_ACTIVE as ud on tt.currentDate =ud.date
+
+-- 최근 1주일 내로 플레이한 유저중 > user daily active에 가장 최근인 데이터들과 active여부를  비교하였을떄.
+-- 두 active의 값이 같다면 ==> 수정해줄필요없음 . 이미 비활성유저 오늘체크도 비활성
+-- 두active의 값이 다르다면 => 수정해야함.
+) as ud  on inActiveUsers.user_id = ud.user_id where inActiveUsers.isActive != ud.active
+
+~~~
+** 위와같이 바뀐유저들을 테이블에 추가하는 이유는 후에 어느시점에 해당유저의 활성화가 바뀌었나 확인하는 로그성 기록과, admin페이지에서 월/달 별로 그래프를 쉽게 보기위해서이다**
